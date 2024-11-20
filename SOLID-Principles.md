@@ -5,7 +5,7 @@ bad widget implementations based on that principle.
 For the purpose of demonstration, we will consider following widget for showcasing all principles.
 
 ```
-   class CustomFAB extends StatelessWidget {
+class CustomFAB extends StatelessWidget {
    final VoidCallback onPressed;
    final IconData? icon;
    final bool isReturnFAB;
@@ -31,17 +31,17 @@ For the purpose of demonstration, we will consider following widget for showcasi
          backgroundColor: colorScheme.secondaryContainer,
       );
    }
-   }
+}
 ```
 
 ## Single Responsibility
 
 The widget should have one and only one reason to change, meaning it should focus on a single functionality.
 
-# WRONG IMPLEMENTATION
+### WRONG IMPLEMENTATION
 
 ```
-   class CustomFAB extends StatelessWidget {
+class CustomFAB extends StatelessWidget {
    final VoidCallback onPressed;
    final IconData? icon;
    final bool isReturnFAB;
@@ -67,7 +67,7 @@ The widget should have one and only one reason to change, meaning it should focu
          backgroundColor: colorScheme.secondaryContainer,
       );
    }
-   }
+}
 ```
 
 Problems with above widget:
@@ -76,12 +76,12 @@ Problems with above widget:
 2. Relies on external logic (isReturnFAB) tightly coupled with UI.
 3. Manages the visual appearance, including the theme and styling.
 
-# CORRECT IMPLEMENTATION
+### CORRECT IMPLEMENTATION
 
 Step 1: Create a FAB Icon Selector
 
 ```
-   class FABIcon extends StatelessWidget {
+class FABIcon extends StatelessWidget {
    final IconData? icon;
    final bool isReturnFAB;
 
@@ -94,13 +94,13 @@ Step 1: Create a FAB Icon Selector
          size: 24.0,
       );
    }
-   }
+}
 ```
 
 Step 2: Create a FAB Styling Wrapper
 
 ```
-   class FABStyler extends StatelessWidget {
+class FABStyler extends StatelessWidget {
    final Widget child;
    final VoidCallback onPressed;
 
@@ -118,13 +118,13 @@ Step 2: Create a FAB Styling Wrapper
          backgroundColor: colorScheme.secondaryContainer,
       );
    }
-   }
+}
 ```
 
 Step 3: Combine Components in the CustomFAB
 
 ```
-   class CustomFAB extends StatelessWidget {
+class CustomFAB extends StatelessWidget {
    final VoidCallback onPressed;
    final IconData? icon;
    final bool isReturnFAB;
@@ -145,17 +145,17 @@ Step 3: Combine Components in the CustomFAB
          ),
       );
    }
-   }
+}
 ```
 
 ## Open/Closed Principle
 
 A class/module should be open for extension but closed for modification
 
-# WRONG IMPLEMENTATION
+### WRONG IMPLEMENTATION
 
 ```
-   class CustomFAB extends StatelessWidget {
+class CustomFAB extends StatelessWidget {
    final VoidCallback onPressed;
    final IconData? icon;
    final bool isReturnFAB;
@@ -187,7 +187,7 @@ A class/module should be open for extension but closed for modification
          backgroundColor: colorScheme.secondaryContainer,
       );
    }
-   }
+}
 ```
 
 Problems with above widget:
@@ -196,45 +196,45 @@ Problems with above widget:
 2. The conditions for different types of FABs become more complex as new types are added.
 3. The widget becomes a block of code that handles multiple responsibilities.
 
-# CORRECT IMPLEMENTATION
+### CORRECT IMPLEMENTATION
 
 Step 1: Define an Interface for FAB Icon Selection
 
 ```
-   abstract class FABIconStrategy {
+abstract class FABIconStrategy {
    Icon buildIcon();
-   }
+}
 ```
 
 Step 2: Implement Different Icon Strategies
 
 ```
-   class ReturnFABIconStrategy implements FABIconStrategy {
+class ReturnFABIconStrategy implements FABIconStrategy {
    @override
    Icon buildIcon() {
       return Icon(Icons.keyboard_return, size: 24.0);
    }
-   }
+}
 
-   class CancelFABIconStrategy implements FABIconStrategy {
+class CancelFABIconStrategy implements FABIconStrategy {
    @override
    Icon buildIcon() {
       return Icon(Icons.cancel, size: 24.0);
    }
-   }
+}
 
-   class DefaultFABIconStrategy implements FABIconStrategy {
+class DefaultFABIconStrategy implements FABIconStrategy {
    @override
    Icon buildIcon() {
       return Icon(Icons.add_outlined, size: 24.0);
    }
-   }
+}
 ```
 
 Step 3: Update the CustomFAB
 
 ```
-   class CustomFAB extends StatelessWidget {
+class CustomFAB extends StatelessWidget {
    final VoidCallback onPressed;
    final FABIconStrategy iconStrategy;
 
@@ -255,13 +255,13 @@ Step 3: Update the CustomFAB
          backgroundColor: colorScheme.secondaryContainer,
       );
    }
-   }
+}
 ```
 
 Step 4: Use the CustomFAB with Different Strategies
 
 ```
-   class MyScreen extends StatelessWidget {
+class MyScreen extends StatelessWidget {
    @override
    Widget build(BuildContext context) {
       return Scaffold(
@@ -286,17 +286,17 @@ Step 4: Use the CustomFAB with Different Strategies
          ),
       );
    }
-   }
+}
 ```
 
 ## Liskov Substitution Principle
 
 Objects of a superclass should be replaceable with objects of a subclass without changing the required properties of the program
 
-# WRONG IMPLEMENTATION
+### WRONG IMPLEMENTATION
 
 ```
-   class CustomFAB extends StatelessWidget {
+class CustomFAB extends StatelessWidget {
    final VoidCallback onPressed;
    final FABIconStrategy iconStrategy;
 
@@ -317,10 +317,10 @@ Objects of a superclass should be replaceable with objects of a subclass without
          backgroundColor: colorScheme.secondaryContainer,
       );
    }
-   }
+}
 
-   // Violating LSP: Modifies behavior in an unexpected way
-   class DisabledFAB extends CustomFAB {
+// Violating LSP: Modifies behavior in an unexpected way
+class DisabledFAB extends CustomFAB {
    DisabledFAB() : super(onPressed: () {}, iconStrategy: DefaultFABIconStrategy());
 
    @override
@@ -332,7 +332,7 @@ Objects of a superclass should be replaceable with objects of a subclass without
          backgroundColor: Colors.grey, // Changes color unexpectedly
       );
    }
-   }
+}
 ```
 
 Problems with above widget:
@@ -341,7 +341,7 @@ Problems with above widget:
 2. CustomFAB guarantees an active onPressed function, but DisabledFAB nullifies it, violating the principle.
 3. Anywhere CustomFAB is used, substituting DisabledFAB will lead to unexpected results.
 
-# CORRECT IMPLEMENTATION
+### CORRECT IMPLEMENTATION
 
 ```
 class CustomFAB extends StatelessWidget {
@@ -424,7 +424,7 @@ class MyScreen extends StatelessWidget {
 
 A class should not be forced to implement interfaces it does not use
 
-# WRONG IMPLEMENTATION
+### WRONG IMPLEMENTATION
 
 ```
 class CustomFAB extends StatelessWidget {
@@ -464,7 +464,7 @@ Problems with above widget:
 2. Combining multiple responsibilities (handling labels, themes, and icons).
 3. Clients have to interact with properties that are not relevant to their specific use case.
 
-# CORRECT IMPLEMENTATION
+### CORRECT IMPLEMENTATION
 
 Step 1: Create Focused Base Widgets
 
